@@ -53,8 +53,6 @@ async def chat(request: Request):
         
         # 提取回复内容
         response_content = bot_response["messages"][-1].content
-        
-        
         # 返回前端期望的格式
         return {"response": response_content}
     except Exception as e:
@@ -63,5 +61,4 @@ async def chat(request: Request):
 
 if __name__ == "__main__":
     import uvicorn
-    
     uvicorn.run(app, host="0.0.0.0", port=8083)

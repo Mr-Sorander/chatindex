@@ -47,4 +47,4 @@ if __name__ == "__main__":
         {"messages": [{"role": "user", "content": query}]},
         config={"configurable": {"thread_id": AGENT_CONFIG["thread_id"]}}
     )
-    print(anwser["messages"][-1])
+    print(anwser["messages"][-1].content)
