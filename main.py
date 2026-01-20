@@ -61,4 +61,5 @@ async def chat(request: Request):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8083)
+    uvicorn.run(app, host="0.0.0.0", port=8082)
+    # 启动后，访问 http://127.0.0.1:8082 即可使用
