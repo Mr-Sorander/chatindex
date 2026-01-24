@@ -2,7 +2,7 @@ import logging
 from typing import List,Dict,Any
 from langchain_core.documents import Document
 from langchain_community.document_loaders import DirectoryLoader, TextLoader,CSVLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter,MarkdownHeaderTextSplitter
 import time
 import os
 from pathlib import Path
@@ -15,13 +15,7 @@ logger = logging.getLogger(__name__)
 class DocumentLoader:
     def __init__(self, directory: str):
         self.directory = directory
-        self.text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=3000,
-            chunk_overlap=300,
-            separators=[
-                        "#", "##", "###"
-                        ]
-                )
+        # self.text_splitter = self.split_documents()
 
     def markdown_loader(self) -> List[Document]:
         """加载Markdown文件"""
@@ -45,11 +39,22 @@ class DocumentLoader:
                                 )
         return loader.load()
 
+    def docx_loader(self) -> List[Document]:
+        """加载txt文件"""
+        loader = DirectoryLoader(self.directory,
+                                glob="*.docx",
+                                loader_cls=TextLoader,
+                                loader_kwargs={"encoding": "utf-8"},
+                                recursive=True,
+                                show_progress=True,
+                                )
+        return loader.load()
+
     def csv_loader(self) -> List[Document]:
         """加载csv文件"""
         loader = DirectoryLoader(self.directory,
                                 glob="*.csv", 
-                                loader_cls=TextLoader,
+                                loader_cls=CSVLoader,
                                 loader_kwargs={"encoding": "utf-8"},
                                 recursive=True,
                                 show_progress=True,
@@ -66,6 +71,7 @@ class DocumentLoader:
         all_docs.extend(self.markdown_loader())
         all_docs.extend(self.txt_loader())
         all_docs.extend(self.csv_loader())
+        all_docs.extend(self.docx_loader())
         return all_docs
 
     def process_documents(self, documents: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -89,11 +95,32 @@ class DocumentLoader:
             processed_docs.append(processed_doc)
         return processed_docs
 
+
+    def split_markdown_files(self, documents: List[Dict[str, Any]]) -> List[List[Dict[str, Any]]]:
+        headers_to_split_on = [
+            ("#", "Header 1"),
+            ("##", "Header 2"),
+            ("###", "Header 3")
+        ]
+
+        splitter = MarkdownHeaderTextSplitter(
+            headers_to_split_on=headers_to_split_on,
+            strip_headers=True
+        )
+        all_docs = []
+        for doc in documents:  # 每个文档单独处理
+            if doc.metadata['documnet_type'] == ".md" or doc.metadata['documnet_type'] == "md":
+
+                splitdoc = splitter.split_text(doc.page_content)
+                for i in splitdoc:
+                    (i.metadata).update(doc.metadata)
+                all_docs.extend(splitdoc)
+        return all_docs
+
 if __name__ == "__main__":
     loader = DocumentLoader("D:\唐之刚\pythonProj\chatindex\data")
-    docs = loader.load_all_docs()
+    docs = loader.load_all_docs() # [Document(metadata={},page_content='......'),
+                                  # Document(metadata={},page_content='......')] 一篇文章一个Document数据类
     processed_docs = loader.process_documents(docs) # 增加元数据
-    chunks = loader.text_splitter.split_documents(processed_docs)
+    chunks = loader.split_markdown_files(processed_docs)
     logger.info(f"分割完成，共 {len(chunks)} 个块")
-    # print(processed_docs)
-    # print(docs)
