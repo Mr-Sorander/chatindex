@@ -2,15 +2,21 @@ import logging
 import torch
 from langchain_core.documents import Document
 from langchain_milvus import Milvus
-from langchain_openai import OpenAIEmbeddings
-from langchain_huggingface import HuggingFaceEmbeddings
+
 from typing import List, Dict, Any
 import time
-import vector_store_config
-from document_loader import DocumentLoader
+import sys
+import os
+
+# 将项目根目录添加到sys.path中
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from config import vector_store_config
+from document_loder import DocumentLoader
 
 # MILVUS_HOST = vector_store_config.MILVUS_HOST
 # URI=f"http://{MILVUS_HOST}:19530"
+
 
 # 配置日志
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -19,7 +25,7 @@ logger = logging.getLogger(__name__)
 class MilvusVectorStore:
     def __init__(self,
                  collection_name: str,
-                 embedding_model: str = r"/root/岩土知识问答系统/model/bge-m3",
+                 embedding_model: str = "text-embedding-v1",
                  uri: str = f"http://{vector_store_config.MILVUS_HOST}:19530",
                  drop_old: bool = False):
         """
@@ -38,12 +44,15 @@ class MilvusVectorStore:
 
         # 初始化嵌入模型
         logger.info(f"初始化嵌入模型: {embedding_model}")
-        self.embeddings = HuggingFaceEmbeddings(
-            model_name=embedding_model,
-            model_kwargs={'device': 'cuda' if torch.cuda.is_available() else 'cpu'},
-            encode_kwargs={'normalize_embeddings': True}
-        )
+        # self.embeddings = HuggingFaceEmbeddings(
+        #     model_name=embedding_model,
+        #     model_kwargs={'device': 'cuda' if torch.cuda.is_available() else 'cpu'},
+        #     encode_kwargs={'normalize_embeddings': True}
+        # )
 
+        # 根据文件名选择导入方式
+        # 使用qwen的embedding模型
+        self.embeddings = vector_store_config.get_embedding_model(model_name=embedding_model)
         # 检查 Milvus 连接
         self._check_milvus_connection()
 
@@ -163,17 +172,17 @@ class MilvusVectorStore:
         return vector_store
 
 if __name__ == "__main__":
-    loader = DocumentLoader("/root/地质报告/data")
+    loader = DocumentLoader("D:\唐之刚\pythonProj\chatindex\data\data_20260117")
     docs = loader.load_all_docs()
     processed_docs = loader.process_documents(docs) # 增加元数据
     chunks = loader.text_splitter.split_documents(processed_docs)
+    print(chunks[5])
     # 后期还可考虑增加chunk级的元数据
     logger.info(f"分割完成，共 {len(chunks)} 个块")
 
     # 创建插入器并插入数据
     inserter = MilvusVectorStore(
-        collection_name="ds_documents_test",  # 集合名称
-        embedding_model=r"/root/岩土知识问答系统/model/bge-m3",  # 中文优化
+        collection_name="ds_documents_test2",  # 集合名称
         drop_old=True  # 如果已有数据，设为 False 以追加
     )
 
