@@ -561,7 +561,7 @@ class AcademicMarkdownCleaner(MarkdownCleaner):
 
 class DsMarkdownCleaner(MarkdownCleaner):
     def __init__(self,
-                 fix_line_breaks: bool = True,
+                 fix_line_breaks: bool = False,
                  fix_whitespace: bool = True,
                  remove_garbled_text: bool = True,
                  clean_title_level1: bool = True,
@@ -691,12 +691,12 @@ if __name__ == "__main__":
     cleaner = DsMarkdownCleaner()
 
     # 2. 清洗单个文件
-    # cleaner.clean_file("D:\唐之刚\pythonProj\chatindex\data\data_20260125\sample.md", "output/sample_clean.md")
+    # cleaner.clean_file("D:\唐之刚\pythonProj\chatindex\data\data_20260129\sample.md", "output/sample_clean.md")
 
     # 3. 批量清洗整个目录
     stats = cleaner.clean_batch(
-        input_dir="/data/data_20260125\marker",
-        output_dir="/data/data_20260125\clean",
+        input_dir="/data/data_20260129\marker",
+        output_dir="/data/data_20260129\clean",
         file_ext=".md"
     )
 
