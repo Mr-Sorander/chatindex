@@ -8,9 +8,15 @@ MODEL_CONFIG = {
     "qwen_flash": {
         "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
         "api_key": "sk-bb3b6a5534ec4b46ae2cf0cc155fd0e6",
-        "model": "qwen-flash",
-        "temperature": 0.3
+        "model": "qwen_flash",
+        "temperature": 0.1
     },
+    "qwen_plus_latest": {
+            "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            "api_key": "sk-bb3b6a5534ec4b46ae2cf0cc155fd0e6",
+            "model": "qwen-plus-latest",
+            "temperature": 0.1
+        },
     "qwen_max": {
         "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
         "api_key": "sk-bb3b6a5534ec4b46ae2cf0cc155fd0e6",
@@ -37,11 +43,12 @@ def get_model(model_name: str = "qwen_flash") -> ChatOpenAI:
 
 # Agent配置
 AGENT_CONFIG = {
-    "default_model": "qwen_flash",
+    "default_model": "qwen_plus_latest",
     "advanced_model": "qwen_max",
     "max_conversation_history": 20,
     "checkpointer": InMemorySaver(),
-    "thread_id": "geology_report_agent"
+    "thread_id": "geology_report_agent",
+    "thread_id_entity": "get_entity_agent"
 }
 
 # 工具配置
