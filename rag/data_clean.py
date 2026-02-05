@@ -562,7 +562,7 @@ class AcademicMarkdownCleaner(MarkdownCleaner):
 class DsMarkdownCleaner(MarkdownCleaner):
     def __init__(self,
                  fix_line_breaks: bool = False,
-                 fix_whitespace: bool = True,
+                 fix_whitespace: bool = False,
                  remove_garbled_text: bool = True,
                  clean_title_level1: bool = True,
                  clean_title_level2: bool = True,
@@ -615,7 +615,7 @@ class DsMarkdownCleaner(MarkdownCleaner):
             self.garbled_text_pattern = re.compile(r'[\uF000-\uF0FF]')
 
         if self.clean_title_level1:
-            self.title_level1_pattern = re.compile(r'^#+\s*(目\s*录|前\s*言|1\.{0,1}\s{0,2}前\s*言|第\s*[一二三四五六七八九十百0-9]+\s*章|委托书)', flags=re.MULTILINE)
+            self.title_level1_pattern = re.compile(r'^#+\s*(目\s*录|前\s*言|1\.{0,1}\s{0,2}前\s*言|第\s*[一二三四五六七八九十百0-9]+\s*章|\d\.{0,1}\s{0,1}[\u4e00-\u9fff]+|委托书)', flags=re.MULTILINE)
 
         if self.clean_title_level2:
             self.title_level2_pattern = re.compile(
@@ -691,13 +691,13 @@ if __name__ == "__main__":
     cleaner = DsMarkdownCleaner()
 
     # 2. 清洗单个文件
-    # cleaner.clean_file("D:\唐之刚\pythonProj\chatindex\data\data_20260129\sample.md", "output/sample_clean.md")
+    # cleaner.clean_file("D:\唐之刚\pythonProj\chatindex\data\data_20260202\sample.md", "output/sample_clean.md")
 
     # 3. 批量清洗整个目录
     stats = cleaner.clean_batch(
-        input_dir="/data/data_20260129\marker",
-        output_dir="/data/data_20260129\clean",
-        file_ext=".md"
+        input_dir="/data/data_20260202\marker",
+        output_dir="/data/data_20260202\clean",
+        file_ext=".md",
     )
 
 
