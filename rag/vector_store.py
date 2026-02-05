@@ -16,8 +16,8 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from config import vector_store_config
 from config.vector_store_config import CONFIGS
-from document_loder import DocumentLoader
-from data_clean import DsMarkdownCleaner
+from rag.document_loder import DocumentLoader
+from rag.data_clean import DsMarkdownCleaner
 
 # MILVUS_HOST = vector_store_config.MILVUS_HOST
 # URI=f"http://{MILVUS_HOST}:19530"

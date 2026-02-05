@@ -1,7 +1,7 @@
 import json
 import logging
 from config.agent_config import AGENT_CONFIG
-from vector_store import MilvusVectorStore
+from rag.vector_store import MilvusVectorStore
 from typing import List, Dict, Any
 import re
 from config.vector_store_config import CONFIGS
@@ -352,7 +352,7 @@ class Retriever:
                 logger.info(f"rewrite_targets 元数据识别结果: {rewrite_targets_result_dicts}")
                 logger.info(f"rewrite_targets 查询语句列表: {rewrite_targets_sql_strings}")
                 # 根据生成的语句执行查询，获取chunks
-                ret_text = item["document_name"] + "\n" + retriever.retrieve_with_filter_conditions(filter_conditions=rewrite_targets_sql_strings)
+                ret_text = item["document_name"] + "\n" + self.retrieve_with_filter_conditions(filter_conditions=rewrite_targets_sql_strings)
                 # 组合
                 get_txet_list.append(ret_text)
         ret_text_from_qurey = "\n\n".join(get_txet_list)
@@ -381,32 +381,3 @@ if __name__ == "__main__":
     rag_text_from_qurey = retriever.retrieve_with_user_qurey(entity_dict=entity_dict_from_qurey)
 
     print(rag_text_from_qurey)
-
-    # get_txet_list = []
-    # for item in search_json:
-    #     # 根据agent返回的实体抽取结果 search_json，生成查询语句
-    #     result_dicts, sql_strings =retriever.search_and_filter_function(**item)
-    #     logger.info(f"元数据识别结果: {result_dicts}")
-    #     logger.info(f"查询语句列表: {sql_strings}")
-    #     # 根据生成的语句执行查询，获取chunks
-    #     ret_text = retriever.retrieve_with_qureys(sql_strings)
-    #     # 组合
-    #     get_txet_list.append(ret_text)
-
-
-    #     print("="*100)
-    #     print(ret_text)
-    #     print("=" * 100)
-    # print("\n".join(get_txet_list))
-
-    # # 一段用户提问可能会产生一个含多个实体关系的json，需要解析后调用多次search_and_filter_function（）
-    # result_dicts, sql_strings = retriever.search_and_filter_function(document_name="陕西省府谷县中汇富能矿业有限公司府谷县中汇富能煤矿BT4崩塌、BT5崩塌、H01滑坡专项调查评估报告",
-    #                                      Header1="地质环境条件",Header2="区域地质背景"
-    #                                      )
-    # print("result_dicts",result_dicts)
-    # print("sql_strings",sql_strings)
-    # # 一次search_and_filter_function，可能返回含多个sql的列表，所以需要多次调用 milvus的query
-    # retriever.retrieve_with_qurey(sql_strings)
-
-    # ret = retriever.retrieve("我想修改《恒益煤业张城梁治理区生态环境恢复综合治理方案》的第 3.3 治理目标 小节，原因是项目内人均年纯收入的预期提高，原方案过于保守，请做出调整。以markdown格式输出。")
-    # print(ret)

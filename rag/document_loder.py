@@ -6,7 +6,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter,MarkdownHead
 
 import os
 from pathlib import Path
-from data_clean import DsMarkdownCleaner
+from rag.data_clean import DsMarkdownCleaner
 
 
 # 配置日志
@@ -168,15 +168,17 @@ class DocumentLoader:
         return all_docs
 
 if __name__ == "__main__":
+    import datetime
+    today = datetime.date.today().strftime(format="%Y%m%d")
     cleaner = DsMarkdownCleaner()
     # 批量清洗整个目录
     stats = cleaner.clean_batch(
-        input_dir="/data/data_20260129\marker",
-        output_dir="/data/data_20260129\clean",
+        input_dir=f"/data/data_{today}\marker",
+        output_dir=f"/data/data_{today}\clean",
         file_ext=".md"
     )
     # 加载清洗后的文件，并分块
-    loader = DocumentLoader("D:\唐之刚\pythonProj\chatindex\data\data_20260125\clean")
+    loader = DocumentLoader(f"D:\唐之刚\pythonProj\chatindex\data\data_{today}\clean")
     docs = loader.load_all_docs() # [Document(metadata={},page_content='......'),
                                   # Document(metadata={},page_content='......')] 一篇文章一个Document数据类
     processed_docs = loader.process_documents(docs) # 增加元数据
