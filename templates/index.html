@@ -91,8 +91,40 @@
             border-top: 1px solid #e0e0e0;
         }
         
+        .upload-plus-btn {
+            width: 40px;
+            height: 40px;
+            background-color: #f0f0f0;
+            color: #4a90e2;
+            border: 1px solid #ddd;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .upload-plus-btn:hover {
+            background-color: #4a90e2;
+            color: white;
+            border-color: #4a90e2;
+        }
+        
+        .upload-status {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            margin-left: 50px;
+            min-height: 16px;
+        }
+        
         .input-container {
             display: flex;
+            align-items: center;
             gap: 0.5rem;
         }
         
@@ -181,15 +213,30 @@
         <div class="chat-messages" id="chatMessages">
             <div class="message bot-message">
                 <div class="message-content">
-                    你好！我是东升地质报告助手。
-                    如果您已有报告的理想框架，请直接输入。
-                    如果没有，请提供您的初步想法，咱们一起完善。
+                你好！我是东升地质报告助手。
+                如果您已有报告的理想框架，请直接告诉我。
+                如果没有，请提供您的初步想法，咱们一起完善。
                 </div>
             </div>
         </div>
         
         <div class="chat-input-area">
+            <!-- 聊天输入部分 -->
             <div class="input-container">
+                <input 
+                    type="file" 
+                    id="fileInput" 
+                    multiple 
+                    style="display: none;"
+                >
+                <button 
+                    class="upload-plus-btn" 
+                    id="uploadBtn" 
+                    onclick="document.getElementById('fileInput').click()"
+                    title="上传文件"
+                >
+                    +
+                </button>
                 <input 
                     type="text" 
                     id="userInput" 
@@ -198,6 +245,7 @@
                 >
                 <button id="sendBtn">发送</button>
             </div>
+            <div class="upload-status" id="uploadStatus"></div>
             <div class="typing-indicator" id="typingIndicator" style="display: none;">
                 Agent正在思考...
             </div>
@@ -210,6 +258,12 @@
         const userInput = document.getElementById('userInput');
         const sendBtn = document.getElementById('sendBtn');
         const typingIndicator = document.getElementById('typingIndicator');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadStatus = document.getElementById('uploadStatus');
+        
+        // 已选择的文件
+        let selectedFiles = [];
         
         // 发送消息
         async function sendMessage() {
@@ -285,6 +339,65 @@
                 sendMessage();
             }
         });
+        
+        // 文件上传相关事件
+        // 文件选择事件
+        fileInput.addEventListener('change', function(e) {
+            selectedFiles = Array.from(e.target.files);
+            if (selectedFiles.length > 0) {
+                uploadFiles();
+            }
+        });
+        
+        // 上传文件
+        async function uploadFiles() {
+            if (selectedFiles.length === 0) {
+                return;
+            }
+            
+            uploadStatus.textContent = '正在上传...';
+            uploadBtn.disabled = true;
+            
+            try {
+                const formData = new FormData();
+                selectedFiles.forEach(file => {
+                    formData.append('files', file);
+                });
+                
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    if (result.warning) {
+                        uploadStatus.textContent = result.warning;
+                    } else {
+                        uploadStatus.textContent = `上传成功！共上传 ${result.uploaded} 个文件`;
+                    }
+                    selectedFiles = [];
+                    
+                    // 添加系统消息到聊天界面
+                    if (result.existing && result.existing.length > 0) {
+                        addMessageToChat(`文件上传结果：\n成功上传：${result.files.join(', ')}\n已存在文件：${result.existing.join(', ')}`, 'bot');
+                    } else {
+                        addMessageToChat(`文件上传成功：${result.files.join(', ')}`, 'bot');
+                    }
+                } else {
+                    uploadStatus.textContent = `上传失败：${result.error}`;
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                uploadStatus.textContent = '上传失败：网络错误';
+            } finally {
+                uploadBtn.disabled = false;
+                setTimeout(() => {
+                    uploadStatus.textContent = '';
+                }, 3000);
+            }
+        }
     </script>
 </body>
 </html>

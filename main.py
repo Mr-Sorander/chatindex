@@ -123,9 +123,69 @@ async def chat(request: Request):
         # 捕获所有异常，返回JSON格式的错误信息
         return {"response": f"抱歉，出现了错误：{str(e)}"}
 
+@app.post("/api/upload")
+async def upload_files(request: Request):
+    """文件上传接口"""
+    try:
+        # 解析表单数据
+        from fastapi import UploadFile, File
+        form_data = await request.form()
+        files = form_data.getlist("files")
+        
+        if not files:
+            return {"success": False, "error": "没有文件被上传"}
+        
+        # 创建上传目录
+        import datetime
+        today = datetime.datetime.now().strftime("%Y%m%d")
+        upload_dir = os.path.join("data", f"data_{today}", "upload")
+        os.makedirs(upload_dir, exist_ok=True)
+        
+        # 保存文件
+        uploaded_files = []
+        existing_files = []
+        
+        for file in files:
+            # 检查文件是否已存在
+            file_path = os.path.join(upload_dir, file.filename)
+            if os.path.exists(file_path):
+                existing_files.append(file.filename)
+                continue
+            
+            # 保存文件
+            with open(file_path, "wb") as f:
+                f.write(await file.read())
+            uploaded_files.append(file.filename)
+        
+        # 处理结果
+        if len(existing_files) > 0:
+            if len(uploaded_files) == 0:
+                return {
+                    "success": False, 
+                    "error": f"文件已存在：{', '.join(existing_files)}"
+                }
+            else:
+                return {
+                    "success": True,
+                    "uploaded": len(uploaded_files),
+                    "files": uploaded_files,
+                    "existing": existing_files,
+                    "directory": upload_dir,
+                    "warning": f"以下文件已存在，未重新上传：{', '.join(existing_files)}"
+                }
+        
+        return {
+            "success": True,
+            "uploaded": len(uploaded_files),
+            "files": uploaded_files,
+            "directory": upload_dir
+        }
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8082)
-    # 启动后，访问 http://127.0.0.1:8082 即可使用
+    uvicorn.run(app, host="0.0.0.0", port=8083)
+    # 启动后，访问 http://127.0.0.1:8083 即可使用
 
 
