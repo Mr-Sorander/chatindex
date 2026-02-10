@@ -275,9 +275,10 @@ class Retriever:
                     output_fields=["ids", "text"],
                     limit=500
                 )
-            logger.info(f"召回chunk的ids: {ret[0]['ids']}")
-            if ret[0]['text'] not in ret_chunks: # 防止重复
-                ret_chunks+=ret[0]['text']
+            for chunk in ret:
+                if chunk['text'] not in ret_chunks: # 防止重复
+                    logger.info(f"召回chunk的ids: {chunk['ids']}")
+                    ret_chunks+=chunk['text']
         return ret_chunks
 
     def retrieve_with_user_qurey(self, entity_dict:Dict) -> str:
@@ -366,7 +367,7 @@ if __name__ == "__main__":
     entity_dict_from_all_file = retriever.get_meta_dict()
     logger.info(f"上传文档的实体字典为: {entity_dict_from_all_file}")
     user_query = """我是本项目实施方案的技术总监，需要对原撰写的实施方案《府谷县田家寨镇高寒岭景区游客中心及景区配套设施项目地质灾害危险性评估》前言中的任务由来这一小节进行修改，主要修改的原因包括两个方面，一是我们对实施的项目进行了删减和调整，删除了2025年的项目(所有项目编号为“2025-"的项目)不再纳入本实施方案，同步调整实施方案的时间为2026-2030年， 请根据《陕西省府谷县中汇富能矿业有限公司府谷县中汇富能煤矿BT4崩塌、BT5崩塌、H01滑坡专项调查评估报告》的第一章评估工作概述 和第二章地质环境条件的第一小节区域地质背景进行调整。"""
-
+    # 子项目及实施计划安排的总体框架
     # 填充实体抽取Agent的提示词模板
     sys_prompt = PromptTemplate.from_template(GET_ENTITY_PROMPT)
     sys_prompt = sys_prompt.format(user_query=user_query, entity_dict=entity_dict_from_all_file)
