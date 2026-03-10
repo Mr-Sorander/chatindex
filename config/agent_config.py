@@ -1,32 +1,39 @@
 # Agent配置文件
-
+import os
+from dotenv import load_dotenv
+from pydantic import SecretStr
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
+
+load_dotenv(verbose=True) # 加载.env文件配置
+api_key = os.getenv("API_KEY")
+coding_plan_key = os.getenv("CODING_PLAN_KEY")
+coding_plan_base_url = os.getenv("CODING_PLAN_BASE_URL")
 
 # 大模型配置
 MODEL_CONFIG = {
     "qwen_flash": {
         "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-        "api_key": "sk-bb3b6a5534ec4b46ae2cf0cc155fd0e6",
+        "api_key": api_key,
         "model": "qwen_flash",
         "temperature": 0.1
     },
     "qwen_plus_latest": {
             "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-            "api_key": "sk-bb3b6a5534ec4b46ae2cf0cc155fd0e6",
+            "api_key": api_key,
             "model": "qwen-plus-latest",
             "temperature": 0.1
         },
-    "qwen_max": {
-        "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-        "api_key": "sk-bb3b6a5534ec4b46ae2cf0cc155fd0e6",
-        "model": "qwen-max",
+    "qwen3.5-plus": {
+        "base_url": coding_plan_base_url,
+        "api_key": coding_plan_key,
+        "model": "qwen3.5-plus",
         "temperature": 0.1
     }
 }
 
 # 加载大模型
-def get_model(model_name: str = "qwen_flash") -> ChatOpenAI:
+def get_model(model_name: str = "qwen3.5-plus") -> ChatOpenAI:
     """获取大模型实例
     
     Args:
@@ -43,8 +50,8 @@ def get_model(model_name: str = "qwen_flash") -> ChatOpenAI:
 
 # Agent配置
 AGENT_CONFIG = {
-    "default_model": "qwen_plus_latest",
-    "advanced_model": "qwen_max",
+    "default_model": "qwen3.5-plus",
+    "advanced_model": "qwen3.5-plus",
     "max_conversation_history": 20,
     "checkpointer": InMemorySaver(),
     "thread_id": "geology_report_agent",
